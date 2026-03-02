@@ -71,11 +71,14 @@ class TimelineStep {
   final DateTime time;
   final String? amounts;
 
+  bool isDone;   // ← NEU
+
   TimelineStep({
     required this.title,
     required this.description,
     required this.time,
     this.amounts,
+    this.isDone = false,   // ← NEU
   });
 }
 
@@ -433,25 +436,85 @@ class _CalculatorPageState extends State<CalculatorPage> {
   }
 
   Widget _buildTimeline(List<TimelineStep> steps) {
-    return Column(children: [
-      const Text("DEIN BACKPLAN", style: TextStyle(color: Color(0xFF4A2C1E), fontWeight: FontWeight.w900, fontSize: 14, letterSpacing: 1)),
+  return Column(
+    children: [
+      const Text(
+        "DEIN BACKPLAN",
+        style: TextStyle(
+          color: Color(0xFF4A2C1E),
+          fontWeight: FontWeight.w900,
+          fontSize: 14,
+          letterSpacing: 1,
+        ),
+      ),
       const SizedBox(height: 24),
-      ...steps.map((s) => Padding(
-        padding: const EdgeInsets.only(bottom: 24.0),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(Icons.circle, size: 14, color: const Color(0xFF7A4A32)),
-          const SizedBox(width: 20),
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(DateFormat("dd.MM. HH:mm").format(s.time), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Colors.brown)),
-            Text(s.title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Color(0xFF4A2C1E))),
-            Text(s.description, style: const TextStyle(fontSize: 14, color: Colors.black54)),
-            if (s.amounts != null) Text(s.amounts!, style: const TextStyle(fontSize: 14, color: Color(0xFF7C5C3B), fontWeight: FontWeight.bold)),
-          ])),
-        ]),
-      )),
-    ]);
-  }
 
+      ...steps.map((s) => Padding(
+            padding: const EdgeInsets.only(bottom: 24.0),
+            child: GestureDetector(
+              onTap: () {
+                setState(() {
+                  s.isDone = !s.isDone;
+                });
+              },
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.circle,
+                    size: 14,
+                    color: const Color(0xFF7A4A32),
+                  ),
+                  const SizedBox(width: 20),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          DateFormat("dd.MM. HH:mm").format(s.time),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.brown,
+                          ),
+                        ),
+                        Text(
+                          s.title,
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w800,
+                            color: const Color(0xFF4A2C1E),
+                            decoration: s.isDone
+                                ? TextDecoration.lineThrough
+                                : TextDecoration.none,
+                          ),
+                        ),
+                        Text(
+                          s.description,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            color: Colors.black54,
+                          ),
+                        ),
+                        if (s.amounts != null)
+                          Text(
+                            s.amounts!,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              color: Color(0xFF7C5C3B),
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          )),
+    ],
+  );
+}
   Widget _buildSummaryCard(RecipeResult result) {
     return Card(
       color: const Color(0xFFF5E9E0),
